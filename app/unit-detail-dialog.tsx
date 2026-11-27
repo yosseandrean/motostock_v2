@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatIDR } from "@/lib/format";
 import { formatDateDisplay } from "@/lib/calendar";
 import { UNIT_FIELDS } from "@/lib/unit-spec";
@@ -83,6 +83,52 @@ export function UnitDetailDialog({
 }) {
   const [unit, setUnit] = useState<UnitDetail | null>(null);
   const [error, setError] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (unitId === null) {
+      return;
+    }
+
+    const dialog = dialogRef.current;
+    if (dialog === null) {
+      return;
+    }
+
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+
+    if ("closedBy" in HTMLDialogElement.prototype) {
+      return;
+    }
+
+    const isOutside = (event: PointerEvent): boolean => {
+      const bounds = dialog.getBoundingClientRect();
+      return (
+        event.clientX < bounds.left ||
+        event.clientX > bounds.right ||
+        event.clientY < bounds.top ||
+        event.clientY > bounds.bottom
+      );
+    };
+    let pressedOutside = false;
+    const onPointerDown = (event: PointerEvent): void => {
+      pressedOutside = isOutside(event);
+    };
+    const onPointerUp = (event: PointerEvent): void => {
+      if (pressedOutside && isOutside(event)) {
+        dialog.close();
+      }
+    };
+
+    dialog.addEventListener("pointerdown", onPointerDown);
+    dialog.addEventListener("pointerup", onPointerUp);
+    return () => {
+      dialog.removeEventListener("pointerdown", onPointerDown);
+      dialog.removeEventListener("pointerup", onPointerUp);
+    };
+  }, [unitId]);
 
   useEffect(() => {
     if (unitId === null) {
@@ -121,31 +167,33 @@ export function UnitDetailDialog({
   }
 
   return (
-    <div className="dialog-backdrop" onClick={onClose}>
-      <div
-        className="dialog-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Detail Unit"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="dialog-header">
-          <h2 className="dialog-title">Detail Unit</h2>
-          <button type="button" className="dialog-close" onClick={onClose}>
-            Tutup
-          </button>
-        </div>
-
-        {error ? (
-          <p className="dialog-error" role="alert">
-            Gagal memuat detail unit.
-          </p>
-        ) : unit === null ? (
-          <p className="dialog-loading">Memuat…</p>
-        ) : (
-          <UnitDetailView unit={unit} unitId={unitId} />
-        )}
+    <dialog
+      ref={dialogRef}
+      className="dialog-panel"
+      closedby="any"
+      aria-label="Detail Unit"
+      onClose={onClose}
+    >
+      <div className="dialog-header">
+        <h2 className="dialog-title">Detail Unit</h2>
+        <button
+          type="button"
+          className="dialog-close"
+          onClick={() => dialogRef.current?.close()}
+        >
+          Tutup
+        </button>
       </div>
-    </div>
+
+      {error ? (
+        <p className="dialog-error" role="alert">
+          Gagal memuat detail unit.
+        </p>
+      ) : unit === null ? (
+        <p className="dialog-loading">Memuat…</p>
+      ) : (
+        <UnitDetailView unit={unit} unitId={unitId} />
+      )}
+    </dialog>
   );
 }
