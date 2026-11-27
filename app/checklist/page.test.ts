@@ -61,16 +61,43 @@ describe("checklist page", () => {
     expect(html).toContain("Tidak ada masalah data.");
   });
 
-  it("surfaces every anomaly category with clickable Unit rows", async () => {
-    const emptyChassis = await seedUnit({ chassisSerialNumber: null, licensePlate: "B 2 BBB" });
-    const duplicateChassisA = await seedUnit({ chassisSerialNumber: "MH1DUP", licensePlate: "B 3 CCC" });
-    const duplicateChassisB = await seedUnit({ chassisSerialNumber: "MH1DUP", licensePlate: "B 4 DDD" });
-    const duplicatePlateA = await seedUnit({ licensePlate: "B 4529 UCB", chassisSerialNumber: "MH1P1" });
-    const duplicatePlateB = await seedUnit({ licensePlate: "B 4529 UCB", chassisSerialNumber: "MH1P2" });
-    const missingColor = await seedUnit({ color: "", chassisSerialNumber: "MH1C1" });
-    const missingName = await seedUnit({ nameOnRegistration: null, chassisSerialNumber: "MH1N1" });
-    const splitLower = await seedUnit({ salesPerson: "hasan", chassisSerialNumber: "MH1K1" });
-    const splitUpper = await seedUnit({ salesPerson: "HASAN", chassisSerialNumber: "MH1K2" });
+  it("surfaces every anomaly category", async () => {
+    const emptyChassis = await seedUnit({
+      chassisSerialNumber: null,
+      licensePlate: "B 2 BBB",
+    });
+    const duplicateChassisA = await seedUnit({
+      chassisSerialNumber: "MH1DUP",
+      licensePlate: "B 3 CCC",
+    });
+    const duplicateChassisB = await seedUnit({
+      chassisSerialNumber: "MH1DUP",
+      licensePlate: "B 4 DDD",
+    });
+    const duplicatePlateA = await seedUnit({
+      licensePlate: "B 4529 UCB",
+      chassisSerialNumber: "MH1P1",
+    });
+    const duplicatePlateB = await seedUnit({
+      licensePlate: "B 4529 UCB",
+      chassisSerialNumber: "MH1P2",
+    });
+    const missingColor = await seedUnit({
+      color: "",
+      chassisSerialNumber: "MH1C1",
+    });
+    const missingName = await seedUnit({
+      nameOnRegistration: null,
+      chassisSerialNumber: "MH1N1",
+    });
+    const splitLower = await seedUnit({
+      salesPerson: "hasan",
+      chassisSerialNumber: "MH1K1",
+    });
+    const splitUpper = await seedUnit({
+      salesPerson: "HASAN",
+      chassisSerialNumber: "MH1K2",
+    });
 
     const html = await renderPage();
 
@@ -85,9 +112,6 @@ describe("checklist page", () => {
       expect(html).toContain(label);
     }
 
-    // Each affected Unit row is a clickable target, not a detail-page link.
-    expect(html).toContain('role="button"');
-    expect(html).toContain('tabindex="0"');
     for (const unit of [
       emptyChassis,
       duplicateChassisA,

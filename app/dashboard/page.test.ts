@@ -100,9 +100,6 @@ describe("inventory dashboard page", () => {
     }
 
     expect(html).toContain("Unit Stale");
-    // The Stale row is a clickable target, not a Merek detail-page link.
-    expect(html).toContain('role="button"');
-    expect(html).toContain('tabindex="0"');
     expect(html).toContain('aria-label="Detail YAMAHA NMAX"');
     expect(html).not.toContain(`href="/units/${stale.id}"`);
     expect(html).not.toContain('class="unit-link"');
@@ -112,10 +109,34 @@ describe("inventory dashboard page", () => {
   });
 
   it("breaks down In Stock Units by Brand and Model", async () => {
-    await seedUnit({ brand: "HONDA", model: "BEAT", color: "MERAH", buyPrice: 10_000_000, cost: 500_000 });
-    await seedUnit({ brand: "HONDA", model: "BEAT", color: "HITAM", buyPrice: 11_000_000, cost: 1_000_000 });
-    await seedUnit({ brand: "YAMAHA", model: "NMAX", color: "HITAM", buyPrice: 20_000_000, cost: 1_000_000 });
-    await seedUnit({ brand: "YAMAHA", model: "NMAX", color: "BIRU", buyPrice: 22_000_000, cost: 2_000_000 });
+    await seedUnit({
+      brand: "HONDA",
+      model: "BEAT",
+      color: "MERAH",
+      buyPrice: 10_000_000,
+      cost: 500_000,
+    });
+    await seedUnit({
+      brand: "HONDA",
+      model: "BEAT",
+      color: "HITAM",
+      buyPrice: 11_000_000,
+      cost: 1_000_000,
+    });
+    await seedUnit({
+      brand: "YAMAHA",
+      model: "NMAX",
+      color: "HITAM",
+      buyPrice: 20_000_000,
+      cost: 1_000_000,
+    });
+    await seedUnit({
+      brand: "YAMAHA",
+      model: "NMAX",
+      color: "BIRU",
+      buyPrice: 22_000_000,
+      cost: 2_000_000,
+    });
 
     const html = await renderPage();
 

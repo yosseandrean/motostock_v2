@@ -64,9 +64,6 @@ describe("InventoryList", () => {
     expect(html).toContain("Terjual");
     expect(html).toContain("4.000.000");
 
-    // Rows are clickable (not a Merek link), and the dialog is closed.
-    expect(html).toContain('role="button"');
-    expect(html).toContain('tabindex="0"');
     expect(html).not.toContain('href="/units/1"');
     expect(html).not.toContain('href="/units/2"');
 
@@ -90,16 +87,13 @@ describe("InventoryList", () => {
       "Tanggal Beli",
       "Tanggal Jual",
       "Sales Person",
+      "Detail",
     ]);
     expect(headerTexts(html)).not.toContain("Harga Beli");
   });
 
-  it("keeps the Status badge first and shows the Modal hover/focus breakdown", () => {
+  it("keeps the Status badge first", () => {
     const html = render([inStock, sold]);
-
-    expect(html).toMatch(
-      /title="Harga Beli Rp\u00a010\.000\.000 · Biaya Rp\u00a0500\.000"/
-    );
 
     const firstRow = rowCells(html, 1);
     expect(firstRow[0]).toContain("status-badge status-badge--stok");
@@ -130,11 +124,9 @@ describe("InventoryList", () => {
     expect(html).not.toContain('type="submit"');
   });
 
-  it("renders a clickable row with the dialog closed and no Merek link", () => {
+  it("renders a row with the dialog closed and no Merek link", () => {
     const html = render([inStock]);
 
-    expect(html).toContain('role="button"');
-    expect(html).toContain('tabindex="0"');
     expect(html).not.toContain('href="/units/1"');
     expect(html).not.toContain('class="unit-link"');
     expect(html).not.toContain(">Ubah<");

@@ -213,8 +213,17 @@
     @apply font-semibold text-amber-400 no-underline;
   }
 
-  .unit-row {
-    @apply cursor-pointer;
+  .unit-detail-button {
+    @apply cursor-pointer justify-center;
+    min-block-size: 2.25rem;
+    min-inline-size: 2.75rem;
+  }
+
+  @media (pointer: coarse) {
+    .unit-detail-button {
+      min-block-size: 2.75rem;
+      min-inline-size: 2.75rem;
+    }
   }
 
   /* ---- Status badges ---- */

@@ -83,6 +83,7 @@ describe("inventory list page", () => {
       "Tanggal Beli",
       "Tanggal Jual",
       "Sales Person",
+      "Detail",
     ]);
     expect(headerTexts(html)).not.toContain("Harga Beli");
 
@@ -100,9 +101,6 @@ describe("inventory list page", () => {
     expect(html).toContain("21.000.000");
     expect(html).toContain("4.000.000");
 
-    // Each row is a clickable target, not a Merek detail link.
-    expect(html).toContain('role="button"');
-    expect(html).toContain('tabindex="0"');
     expect(html).not.toContain(`href="/units/${inStock.id}"`);
     expect(html).not.toContain(`href="/units/${sold.id}"`);
   });

@@ -9,12 +9,11 @@ type UnitRowUnit = {
 };
 
 /**
- * A clickable table row that opens the Unit detail dialog for the row's Unit.
- * Shared by the tables that surface an affected Unit (Inventori, Dashboard,
- * Penjualan, checklist) so the Enter/Space keyboard interaction stays in one
- * place instead of being repeated per table.
+ * A table row with a native, Unit-specific detail action. Shared by every
+ * table that opens the Unit detail dialog so the row keeps its table semantics
+ * and every action includes its visible label and Brand/Model context.
  */
-export function ClickableUnitRow({
+export function UnitRow({
   unit,
   onOpen,
   children,
@@ -24,20 +23,18 @@ export function ClickableUnitRow({
   children: ReactNode;
 }) {
   return (
-    <tr
-      className="unit-row"
-      role="button"
-      tabIndex={0}
-      aria-label={`Detail ${unit.brand} ${unit.model}`}
-      onClick={() => onOpen(unit.id)}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onOpen(unit.id);
-        }
-      }}
-    >
+    <tr>
       {children}
+      <td>
+        <button
+          type="button"
+          className="edit-button unit-detail-button"
+          aria-label={`Detail ${unit.brand} ${unit.model}`}
+          onClick={() => onOpen(unit.id)}
+        >
+          Detail
+        </button>
+      </td>
     </tr>
   );
 }

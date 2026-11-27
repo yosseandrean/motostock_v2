@@ -6,7 +6,9 @@ import { createTestDb } from "@/test/helpers";
 
 let prisma: PrismaClient;
 type SearchParams = { preset?: string; from?: string; to?: string };
-let SalesPage: (props: { searchParams: Promise<SearchParams> }) => Promise<ReactElement>;
+let SalesPage: (props: {
+  searchParams: Promise<SearchParams>;
+}) => Promise<ReactElement>;
 
 function daysAgo(days: number): Date {
   const date = new Date();
@@ -67,7 +69,7 @@ describe("sales dashboard page", () => {
     expect(html).toContain("19,2%");
   });
 
-  it("surfaces loss-making sales with clickable Unit rows", async () => {
+  it("surfaces loss-making sales", async () => {
     const loss = await seedUnit({
       brand: "HONDA",
       model: "SCOOPY PRESTIGE",
@@ -80,9 +82,6 @@ describe("sales dashboard page", () => {
 
     expect(html).toContain("Penjualan Rugi");
     expect(html).toContain("SCOOPY PRESTIGE");
-    // The loss row is a clickable target, not a Merek detail-page link.
-    expect(html).toContain('role="button"');
-    expect(html).toContain('tabindex="0"');
     expect(html).not.toContain(`href="/units/${loss.id}"`);
     expect(html).not.toContain('class="unit-link"');
     expect(html.replace(/\u00a0/g, " ")).toContain("-Rp 3.350.000");
@@ -116,7 +115,11 @@ describe("sales dashboard page", () => {
   });
 
   it("excludes older sales by default but includes them with All time", async () => {
-    await seedUnit({ brand: "SUZUKI", model: "SATRIA", dateSold: daysAgo(400) });
+    await seedUnit({
+      brand: "SUZUKI",
+      model: "SATRIA",
+      dateSold: daysAgo(400),
+    });
 
     const defaultHtml = await renderPage();
     expect(defaultHtml).not.toContain("SUZUKI");
@@ -126,7 +129,11 @@ describe("sales dashboard page", () => {
   });
 
   it("honors a Custom from/to range", async () => {
-    await seedUnit({ brand: "SUZUKI", model: "SATRIA", dateSold: daysAgo(400) });
+    await seedUnit({
+      brand: "SUZUKI",
+      model: "SATRIA",
+      dateSold: daysAgo(400),
+    });
 
     const html = await renderPage({
       preset: "custom",
@@ -140,7 +147,11 @@ describe("sales dashboard page", () => {
   });
 
   it("falls back to This month when a Custom range is incomplete", async () => {
-    await seedUnit({ brand: "SUZUKI", model: "SATRIA", dateSold: daysAgo(400) });
+    await seedUnit({
+      brand: "SUZUKI",
+      model: "SATRIA",
+      dateSold: daysAgo(400),
+    });
 
     const html = await renderPage({ preset: "custom" });
 
@@ -151,7 +162,7 @@ describe("sales dashboard page", () => {
     const html = await renderPage();
 
     expect(html).toContain(
-      '<form class="filter-bar" action="/sales" method="get">',
+      '<form class="filter-bar" action="/sales" method="get">'
     );
     expect(html).toContain('name="preset"');
     expect(html).not.toContain("Terapkan");
@@ -162,7 +173,7 @@ describe("sales dashboard page", () => {
     const html = await renderPage({ preset: "all-time" });
 
     expect(html).toContain(
-      '<option value="all-time" selected="">Semua waktu</option>',
+      '<option value="all-time" selected="">Semua waktu</option>'
     );
   });
 
@@ -196,15 +207,26 @@ describe("sales dashboard page", () => {
     expect(html).toContain("trend-chart");
 
     const match = html.match(
-      /<script type="application\/json" id="sales-trend">(.*?)<\/script>/,
+      /<script type="application\/json" id="sales-trend">(.*?)<\/script>/
     );
     expect(match).not.toBeNull();
     const trend = JSON.parse(match![1]);
 
     // A single This-month period is short enough to be bucketed weekly.
     expect(trend.length).toBeGreaterThan(1);
-    expect(trend.reduce((sum: number, point: { revenue: number }) => sum + point.revenue, 0)).toBe(13_000_000);
-    expect(trend.reduce((sum: number, point: { grossProfit: number }) => sum + point.grossProfit, 0)).toBe(2_500_000);
+    expect(
+      trend.reduce(
+        (sum: number, point: { revenue: number }) => sum + point.revenue,
+        0
+      )
+    ).toBe(13_000_000);
+    expect(
+      trend.reduce(
+        (sum: number, point: { grossProfit: number }) =>
+          sum + point.grossProfit,
+        0
+      )
+    ).toBe(2_500_000);
   });
 
   it("labels the Y axes with Laba Kotor on the left and Pendapatan on the right", async () => {
@@ -213,7 +235,7 @@ describe("sales dashboard page", () => {
     const html = await renderPage();
 
     const match = html.match(
-      /<script type="application\/json" id="sales-trend-series">(.*?)<\/script>/,
+      /<script type="application\/json" id="sales-trend-series">(.*?)<\/script>/
     );
     expect(match).not.toBeNull();
     const series = JSON.parse(match![1]);

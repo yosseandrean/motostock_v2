@@ -12,7 +12,7 @@ import {
 } from "@/lib/unit";
 import type { InventoryUnit, UnitStatus } from "@/lib/unit";
 import { UnitDetailDialog } from "@/app/unit-detail-dialog";
-import { ClickableUnitRow } from "@/app/unit-row";
+import { UnitRow } from "@/app/unit-row";
 
 const HEADERS = [
   "Status",
@@ -26,14 +26,10 @@ const HEADERS = [
   "Tanggal Beli",
   "Tanggal Jual",
   "Sales Person",
+  "Detail",
 ] as const;
 
-const NUMERIC_HEADERS = new Set([
-  "Tahun",
-  "Modal",
-  "Harga Jual",
-  "Laba Kotor",
-]);
+const NUMERIC_HEADERS = new Set(["Tahun", "Modal", "Harga Jual", "Laba Kotor"]);
 
 /**
  * The live inventory list. The server page passes every serialized Unit; this
@@ -55,7 +51,7 @@ export function InventoryList({ units }: { units: InventoryUnit[] }) {
 
   const visibleUnits = useMemo(
     () => filterUnits(units, { query: debouncedQuery, status }),
-    [units, debouncedQuery, status],
+    [units, debouncedQuery, status]
   );
 
   return (
@@ -112,11 +108,7 @@ export function InventoryList({ units }: { units: InventoryUnit[] }) {
               {visibleUnits.map((unit) => {
                 const profit = grossProfit(unit);
                 return (
-                  <ClickableUnitRow
-                    key={unit.id}
-                    unit={unit}
-                    onOpen={setSelectedId}
-                  >
+                  <UnitRow key={unit.id} unit={unit} onOpen={setSelectedId}>
                     <td>
                       <span
                         className={
@@ -132,14 +124,7 @@ export function InventoryList({ units }: { units: InventoryUnit[] }) {
                     <td>{unit.model}</td>
                     <td className="num">{unit.modelYear}</td>
                     <td>{unit.licensePlate}</td>
-                    <td className="num">
-                      <span
-                        title={`Harga Beli ${formatIDR(unit.buyPrice)} · Biaya ${formatIDR(unit.cost)}`}
-                        tabIndex={0}
-                      >
-                        {formatIDR(invested(unit))}
-                      </span>
-                    </td>
+                    <td className="num">{formatIDR(invested(unit))}</td>
                     <td className="num">
                       {unit.sellPrice === null
                         ? "—"
@@ -151,7 +136,7 @@ export function InventoryList({ units }: { units: InventoryUnit[] }) {
                     <td>{unit.dateBoughtLabel}</td>
                     <td>{unit.dateSoldLabel ?? "—"}</td>
                     <td>{unit.salesPerson ?? "—"}</td>
-                  </ClickableUnitRow>
+                  </UnitRow>
                 );
               })}
             </tbody>
