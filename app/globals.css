@@ -275,8 +275,28 @@
     @apply text-xl font-semibold text-grafit-100;
   }
 
+  .trend-figure {
+    @apply m-0 flex flex-col gap-2;
+  }
+
   .trend-chart {
     @apply rounded-xl border border-grafit-800 bg-grafit-900 p-4;
+  }
+
+  .trend-caption {
+    @apply text-sm text-grafit-400;
+  }
+
+  .trend-data {
+    @apply text-sm text-grafit-300;
+  }
+
+  .trend-data summary {
+    @apply inline-flex min-h-11 cursor-pointer items-center font-semibold text-amber-400;
+  }
+
+  .trend-data .table-wrap {
+    @apply mt-2;
   }
 
   .checklist-count {

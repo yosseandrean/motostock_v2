@@ -3,7 +3,11 @@ import { prisma } from "@/lib/prisma";
 import { formatIDR, formatPercent } from "@/lib/format";
 import { parseDateOnly } from "@/lib/calendar";
 import { computeSalesSummary, resolvePeriod, SALES_PRESETS } from "@/lib/sales";
-import type { SalesBreakdownRow, SalesPresetKey } from "@/lib/sales";
+import type {
+  SalesBreakdownRow,
+  SalesPresetKey,
+  SalesTrendPoint,
+} from "@/lib/sales";
 import { TREND_CHART_SERIES } from "@/lib/trend-chart";
 import { MonthlyTrendChart } from "./MonthlyTrendChart";
 import { PeriodFilter } from "./period-filter";
@@ -69,6 +73,37 @@ function BreakdownTable({
         </tbody>
       </table>
     </TableScrollRegion>
+  );
+}
+
+function TrendTable({ points }: { points: SalesTrendPoint[] }) {
+  return (
+    <details className="trend-data">
+      <summary>Lihat data tren</summary>
+      <TableScrollRegion labelledBy="sales-trend-data-caption">
+        <table className="unit-table">
+          <caption id="sales-trend-data-caption">
+            Data tren Penjualan per periode
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Periode</th>
+              <th scope="col">Pendapatan</th>
+              <th scope="col">Laba Kotor</th>
+            </tr>
+          </thead>
+          <tbody>
+            {points.map((point) => (
+              <tr key={point.key}>
+                <th scope="row">{point.label}</th>
+                <td>{formatIDR(point.revenue)}</td>
+                <td>{formatIDR(point.grossProfit)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableScrollRegion>
+    </details>
   );
 }
 
@@ -141,29 +176,34 @@ export default async function SalesDashboardPage({
 
         <section className="dashboard-section">
           <h2 className="section-title">Tren</h2>
+          <script
+            type="application/json"
+            id="sales-trend"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(summary.trend),
+            }}
+          />
+          <script
+            type="application/json"
+            id="sales-trend-series"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(TREND_CHART_SERIES),
+            }}
+          />
           {summary.trend.length === 0 ? (
             <p className="empty-state" role="status">
               Tidak ada data.
             </p>
           ) : (
-            <>
-              <script
-                type="application/json"
-                id="sales-trend"
-                dangerouslySetInnerHTML={{
-                  __html: JSON.stringify(summary.trend),
-                }}
-              />
-              <script
-                type="application/json"
-                id="sales-trend-series"
-                dangerouslySetInnerHTML={{
-                  __html: JSON.stringify(TREND_CHART_SERIES),
-                }}
-              />
+            <figure className="trend-figure">
               <MonthlyTrendChart data={summary.trend} />
-            </>
+              <figcaption className="trend-caption">
+                Tren Pendapatan dan Laba Kotor per periode. Data lengkap
+                tersedia dalam tabel di bawah grafik.
+              </figcaption>
+            </figure>
           )}
+          <TrendTable points={summary.trend} />
         </section>
 
         <section className="dashboard-section">

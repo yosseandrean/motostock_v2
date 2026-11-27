@@ -202,8 +202,6 @@ describe("sales dashboard page", () => {
 
     expect(html).toContain('<h2 class="section-title">Tren</h2>');
     expect(html).not.toContain("Tren Bulanan");
-    // The old server-rendered table is gone; the trend is now a Recharts chart.
-    expect(html).not.toContain('<th scope="col">Bulan</th>');
     expect(html).toContain("trend-chart");
 
     const match = html.match(

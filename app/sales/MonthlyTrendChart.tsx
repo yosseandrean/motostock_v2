@@ -103,7 +103,10 @@ export function MonthlyTrendChart({ data }: { data: SalesTrendPoint[] }) {
               name={series.name}
               stroke={series.dataKey === "grossProfit" ? SUCCESS : ACCENT}
               strokeWidth={2}
-              dot={false}
+              strokeDasharray={
+                series.dataKey === "grossProfit" ? "6 4" : undefined
+              }
+              dot={{ r: 3 }}
             />
           ))}
         </LineChart>

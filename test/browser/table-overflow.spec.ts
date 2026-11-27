@@ -21,7 +21,13 @@ const TABLE_PAGES = [
   },
   {
     route: "/sales",
-    headings: ["Per Merek", "Per Model", "Per Sales Person", "Penjualan Rugi"],
+    headings: [
+      "Data tren Penjualan per periode",
+      "Per Merek",
+      "Per Model",
+      "Per Sales Person",
+      "Penjualan Rugi",
+    ],
   },
   {
     route: "/checklist",
@@ -39,6 +45,9 @@ for (const width of [320, 768]) {
       await page.setViewportSize({ width, height: 900 });
       await login(page);
       await page.goto(tablePage.route);
+      if (tablePage.route === "/sales") {
+        await page.locator("summary", { hasText: "Lihat data tren" }).click();
+      }
 
       const wrappers = page.locator(".table-wrap");
       await expect(wrappers).toHaveCount(tablePage.headings.length);
