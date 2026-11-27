@@ -194,6 +194,8 @@ test("Invested amounts skip tooltip focus and retain their dialog breakdown", as
 
   await page.getByLabel("Status", { exact: true }).focus();
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("region", { name: "Inventori" })).toBeFocused();
+  await page.keyboard.press("Tab");
   const opener = page.getByRole("button", {
     name: "Detail Honda Supra X",
     exact: true,

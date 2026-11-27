@@ -13,6 +13,7 @@ import {
 import type { InventoryUnit, UnitStatus } from "@/lib/unit";
 import { UnitDetailDialog } from "@/app/unit-detail-dialog";
 import { UnitRow } from "@/app/unit-row";
+import { TableScrollRegion } from "@/app/table-scroll-region";
 
 const HEADERS = [
   "Status",
@@ -57,7 +58,9 @@ export function InventoryList({ units }: { units: InventoryUnit[] }) {
   return (
     <>
       <div className="inventory-header">
-        <h1 className="inventory-title">Inventori</h1>
+        <h1 className="inventory-title" id="inventory-heading">
+          Inventori
+        </h1>
         <a className="edit-button" href="/units/new">
           Tambah Unit
         </a>
@@ -89,7 +92,7 @@ export function InventoryList({ units }: { units: InventoryUnit[] }) {
           Belum ada unit. Unit yang ditambahkan akan muncul di sini.
         </p>
       ) : (
-        <div className="table-wrap">
+        <TableScrollRegion labelledBy="inventory-heading">
           <table className="unit-table">
             <thead>
               <tr>
@@ -141,7 +144,7 @@ export function InventoryList({ units }: { units: InventoryUnit[] }) {
               })}
             </tbody>
           </table>
-        </div>
+        </TableScrollRegion>
       )}
 
       <UnitDetailDialog

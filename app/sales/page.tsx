@@ -9,6 +9,7 @@ import { MonthlyTrendChart } from "./MonthlyTrendChart";
 import { PeriodFilter } from "./period-filter";
 import { LossTable } from "./loss-table";
 import { SiteNav } from "@/app/site-nav";
+import { TableScrollRegion } from "@/app/table-scroll-region";
 
 export const metadata: Metadata = {
   title: "Dashboard Penjualan — Motostock",
@@ -31,9 +32,11 @@ function parsePreset(value: string | undefined): SalesPresetKey {
 function BreakdownTable({
   label,
   rows,
+  labelledBy,
 }: {
   label: string;
   rows: SalesBreakdownRow[];
+  labelledBy: string;
 }) {
   if (rows.length === 0) {
     return (
@@ -44,7 +47,7 @@ function BreakdownTable({
   }
 
   return (
-    <div className="table-wrap">
+    <TableScrollRegion labelledBy={labelledBy}>
       <table className="unit-table">
         <thead>
           <tr>
@@ -65,7 +68,7 @@ function BreakdownTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScrollRegion>
   );
 }
 
@@ -164,28 +167,51 @@ export default async function SalesDashboardPage({
         </section>
 
         <section className="dashboard-section">
-          <h2 className="section-title">Per Merek</h2>
-          <BreakdownTable label="Merek" rows={summary.byBrand} />
+          <h2 className="section-title" id="sales-by-brand-heading">
+            Per Merek
+          </h2>
+          <BreakdownTable
+            label="Merek"
+            rows={summary.byBrand}
+            labelledBy="sales-by-brand-heading"
+          />
         </section>
 
         <section className="dashboard-section">
-          <h2 className="section-title">Per Model</h2>
-          <BreakdownTable label="Model" rows={summary.byModel} />
+          <h2 className="section-title" id="sales-by-model-heading">
+            Per Model
+          </h2>
+          <BreakdownTable
+            label="Model"
+            rows={summary.byModel}
+            labelledBy="sales-by-model-heading"
+          />
         </section>
 
         <section className="dashboard-section">
-          <h2 className="section-title">Per Sales Person</h2>
-          <BreakdownTable label="Sales Person" rows={summary.bySalesPerson} />
+          <h2 className="section-title" id="sales-by-sales-person-heading">
+            Per Sales Person
+          </h2>
+          <BreakdownTable
+            label="Sales Person"
+            rows={summary.bySalesPerson}
+            labelledBy="sales-by-sales-person-heading"
+          />
         </section>
 
         <section className="dashboard-section">
-          <h2 className="section-title">Penjualan Rugi</h2>
+          <h2 className="section-title" id="sales-losses-heading">
+            Penjualan Rugi
+          </h2>
           {summary.losses.length === 0 ? (
             <p className="empty-state" role="status">
               Tidak ada penjualan rugi.
             </p>
           ) : (
-            <LossTable losses={summary.losses} />
+            <LossTable
+              losses={summary.losses}
+              labelledBy="sales-losses-heading"
+            />
           )}
         </section>
       </main>

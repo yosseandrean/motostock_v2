@@ -4,6 +4,7 @@ import { formatIDR } from "@/lib/format";
 import { computeDashboard } from "@/lib/dashboard";
 import type { AgingBucketKey, BreakdownRow } from "@/lib/dashboard";
 import { SiteNav } from "@/app/site-nav";
+import { TableScrollRegion } from "@/app/table-scroll-region";
 import { UnitStaleTable } from "./unit-stale-table";
 
 export const metadata: Metadata = {
@@ -22,9 +23,11 @@ const AGING_BUCKET_LABELS: Record<AgingBucketKey, string> = {
 function BreakdownTable({
   label,
   rows,
+  labelledBy,
 }: {
   label: string;
   rows: BreakdownRow[];
+  labelledBy: string;
 }) {
   if (rows.length === 0) {
     return (
@@ -35,7 +38,7 @@ function BreakdownTable({
   }
 
   return (
-    <div className="table-wrap">
+    <TableScrollRegion labelledBy={labelledBy}>
       <table className="unit-table">
         <thead>
           <tr>
@@ -54,7 +57,7 @@ function BreakdownTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScrollRegion>
   );
 }
 
@@ -94,8 +97,10 @@ export default async function InventoryDashboardPage() {
         </section>
 
         <section className="dashboard-section">
-          <h2 className="section-title">Umur Tersedia</h2>
-          <div className="table-wrap">
+          <h2 className="section-title" id="inventory-aging-heading">
+            Umur Tersedia
+          </h2>
+          <TableScrollRegion labelledBy="inventory-aging-heading">
             <table className="unit-table">
               <thead>
                 <tr>
@@ -114,28 +119,45 @@ export default async function InventoryDashboardPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScrollRegion>
         </section>
 
         <section className="dashboard-section">
-          <h2 className="section-title">Unit Stale</h2>
+          <h2 className="section-title" id="inventory-stale-heading">
+            Unit Stale
+          </h2>
           {dashboard.staleUnits.length === 0 ? (
             <p className="empty-state" role="status">
               Tidak ada unit stale.
             </p>
           ) : (
-            <UnitStaleTable units={dashboard.staleUnits} />
+            <UnitStaleTable
+              units={dashboard.staleUnits}
+              labelledBy="inventory-stale-heading"
+            />
           )}
         </section>
 
         <section className="dashboard-section">
-          <h2 className="section-title">Per Merek</h2>
-          <BreakdownTable label="Merek" rows={dashboard.byBrand} />
+          <h2 className="section-title" id="inventory-by-brand-heading">
+            Per Merek
+          </h2>
+          <BreakdownTable
+            label="Merek"
+            rows={dashboard.byBrand}
+            labelledBy="inventory-by-brand-heading"
+          />
         </section>
 
         <section className="dashboard-section">
-          <h2 className="section-title">Per Model</h2>
-          <BreakdownTable label="Model" rows={dashboard.byModel} />
+          <h2 className="section-title" id="inventory-by-model-heading">
+            Per Model
+          </h2>
+          <BreakdownTable
+            label="Model"
+            rows={dashboard.byModel}
+            labelledBy="inventory-by-model-heading"
+          />
         </section>
       </main>
     </>

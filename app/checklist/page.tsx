@@ -53,11 +53,17 @@ export default async function ChecklistPage() {
         ) : (
           categories.map((category) => (
             <section className="dashboard-section" key={category.key}>
-              <h2 className="section-title">
+              <h2
+                className="section-title"
+                id={`checklist-${category.key}-heading`}
+              >
                 {CATEGORY_LABELS[category.key]}{" "}
                 <span className="checklist-count">{category.items.length}</span>
               </h2>
-              <ChecklistTable items={category.items} />
+              <ChecklistTable
+                items={category.items}
+                labelledBy={`checklist-${category.key}-heading`}
+              />
             </section>
           ))
         )}

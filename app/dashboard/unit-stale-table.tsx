@@ -5,18 +5,25 @@ import { formatIDR } from "@/lib/format";
 import type { StaleUnit } from "@/lib/dashboard";
 import { UnitDetailDialog } from "@/app/unit-detail-dialog";
 import { UnitRow } from "@/app/unit-row";
+import { TableScrollRegion } from "@/app/table-scroll-region";
 
 /**
  * The Dashboard "Unit Stale" table. The server page passes the serialized
  * stale rows; this component owns the selected Unit in browser state so its
  * detail action opens the dialog instead of navigating to a detail page.
  */
-export function UnitStaleTable({ units }: { units: StaleUnit[] }) {
+export function UnitStaleTable({
+  units,
+  labelledBy,
+}: {
+  units: StaleUnit[];
+  labelledBy: string;
+}) {
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
   return (
     <>
-      <div className="table-wrap">
+      <TableScrollRegion labelledBy={labelledBy}>
         <table className="unit-table">
           <thead>
             <tr>
@@ -42,7 +49,7 @@ export function UnitStaleTable({ units }: { units: StaleUnit[] }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScrollRegion>
       <UnitDetailDialog
         unitId={selectedId}
         onClose={() => setSelectedId(null)}

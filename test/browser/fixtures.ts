@@ -10,10 +10,12 @@ import { test as base } from "@playwright/test";
 
 const TEST_PASSWORD = "browser-test-password";
 
-function seedDatabase(databasePath: string): void {
+function seedDatabase(databasePath: string, longContent: boolean): void {
   const database = new Database(databasePath);
   const now = Date.now();
   const day = 24 * 60 * 60 * 1000;
+  const withOptionalLongContent = (value: string): string =>
+    longContent ? `${value} ${"Konten panjang ".repeat(20)}` : value;
   const insertUnit = database.prepare(`
     INSERT INTO units (
       brand, model, modelYear, licensePlate, color, buyPrice, cost, sellPrice,
@@ -28,10 +30,10 @@ function seedDatabase(databasePath: string): void {
   `);
 
   insertUnit.run({
-    brand: "Honda",
-    model: "Supra X",
+    brand: withOptionalLongContent("Honda"),
+    model: withOptionalLongContent("Supra X"),
     modelYear: "2018",
-    licensePlate: "B 1234 TST",
+    licensePlate: withOptionalLongContent("B 1234 TST"),
     color: "",
     buyPrice: 10_000_000,
     cost: 1_000_000,
@@ -49,17 +51,17 @@ function seedDatabase(databasePath: string): void {
   });
 
   insertUnit.run({
-    brand: "Yamaha",
-    model: "NMAX",
+    brand: withOptionalLongContent("Yamaha"),
+    model: withOptionalLongContent("NMAX"),
     modelYear: "2020",
-    licensePlate: "B 4321 LSS",
+    licensePlate: withOptionalLongContent("B 4321 LSS"),
     color: "Hitam",
     buyPrice: 20_000_000,
     cost: 1_000_000,
     sellPrice: 15_000_000,
     dateBought: now - 200 * day,
     dateSold: now,
-    salesPerson: "Andi",
+    salesPerson: withOptionalLongContent("Andi"),
     nameOnRegistration: "Budi",
     chassisSerialNumber: "CHASSIS-LOSS",
     engineSerialNumber: "ENGINE-LOSS",
@@ -114,8 +116,9 @@ async function waitForServer(
   throw new Error(`Browser-test server did not become ready:\n${output()}`);
 }
 
-export const test = base.extend({
-  baseURL: async ({}, use) => {
+export const test = base.extend<{ longContent: boolean }>({
+  longContent: [false, { option: true }],
+  baseURL: async ({ longContent }, use) => {
     const databaseDirectory = mkdtempSync(
       path.join(tmpdir(), "motostock-browser-test-")
     );
@@ -132,7 +135,7 @@ export const test = base.extend({
       [path.resolve("node_modules/prisma/build/index.js"), "migrate", "deploy"],
       { env, stdio: "pipe" }
     );
-    seedDatabase(databasePath);
+    seedDatabase(databasePath, longContent);
 
     const port = await availablePort();
     const url = `http://127.0.0.1:${port}`;

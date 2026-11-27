@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { ChecklistItem } from "@/lib/checklist";
 import { UnitDetailDialog } from "@/app/unit-detail-dialog";
 import { UnitRow } from "@/app/unit-row";
+import { TableScrollRegion } from "@/app/table-scroll-region";
 
 /**
  * One data-issue category table on the checklist page. The server page passes
@@ -11,12 +12,18 @@ import { UnitRow } from "@/app/unit-row";
  * browser state so its detail action opens the dialog instead of navigating
  * to a detail page.
  */
-export function ChecklistTable({ items }: { items: ChecklistItem[] }) {
+export function ChecklistTable({
+  items,
+  labelledBy,
+}: {
+  items: ChecklistItem[];
+  labelledBy: string;
+}) {
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
   return (
     <>
-      <div className="table-wrap">
+      <TableScrollRegion labelledBy={labelledBy}>
         <table className="unit-table">
           <thead>
             <tr>
@@ -38,7 +45,7 @@ export function ChecklistTable({ items }: { items: ChecklistItem[] }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScrollRegion>
       <UnitDetailDialog
         unitId={selectedId}
         onClose={() => setSelectedId(null)}
